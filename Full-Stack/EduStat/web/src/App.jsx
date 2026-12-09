@@ -1,122 +1,130 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react";
+import StudentCard from "./components/StudentCard";
+
+const initialStudents = [
+  {
+    id: 1,
+    name: "Rahul Patil",
+    rollNumber: "101",
+    department: "Computer Engineering",
+  },
+  {
+    id: 2,
+    name: "Priya Sharma",
+    rollNumber: "102",
+    department: "Information Technology",
+  },
+  {
+    id: 3,
+    name: "Amit Deshmukh",
+    rollNumber: "103",
+    department: "Computer Engineering",
+  },
+  {
+    id: 4,
+    name: "Sneha Kulkarni",
+    rollNumber: "104",
+    department: "Electronics Engineering",
+  },
+];
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [studentList, setStudentList] = useState(initialStudents);
+  const [presentCount, setPresentCount] = useState(0);
+  const [lastMarkedStudent, setLastMarkedStudent] = useState("None yet");
+
+  const [name, setName] = useState("");
+  const [rollNumber, setRollNumber] = useState("");
+  const [department, setDepartment] = useState("Computer Engineering");
+
+  function handleMarkPresent(student) {
+    setPresentCount((prev) => prev + 1);
+    setLastMarkedStudent(`${student.name} (${student.rollNumber})`);
+  }
+
+  function handleAddStudent(e) {
+    e.preventDefault();
+
+    if (!name.trim() || !rollNumber.trim()) {
+      return;
+    }
+
+    const newStudent = {
+      id: Date.now(),
+      name: name.trim(),
+      rollNumber: rollNumber.trim(),
+      department,
+    };
+
+    setStudentList((prev) => [...prev, newStudent]);
+    setName("");
+    setRollNumber("");
+    setDepartment("Computer Engineering");
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
+    <div>
+      <h1>EduStat - Student Directory</h1>
+
+      <div>
+        <h2>
+          Today's Attendance: {presentCount} / {studentList.length}
+        </h2>
+        <p>Last Marked: {lastMarkedStudent}</p>
+        <button onClick={() => setPresentCount(0)}>Reset Count</button>
+      </div>
+
+      <form onSubmit={handleAddStudent}>
+        <h2>Add New Student</h2>
         <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
+          <label htmlFor="student-name">Name: </label>
+          <input
+            id="student-name"
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Enter student name"
+          />
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+        <div>
+          <label htmlFor="student-roll">Roll Number: </label>
+          <input
+            id="student-roll"
+            type="text"
+            value={rollNumber}
+            onChange={(e) => setRollNumber(e.target.value)}
+            placeholder="e.g. 105"
+          />
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <div>
+          <label htmlFor="student-dept">Department: </label>
+          <select
+            id="student-dept"
+            value={department}
+            onChange={(e) => setDepartment(e.target.value)}
+          >
+            <option value="Computer Engineering">Computer Engineering</option>
+            <option value="Information Technology">Information Technology</option>
+            <option value="Electronics Engineering">Electronics Engineering</option>
+          </select>
+        </div>
+
+        <button type="submit">Add Student</button>
+      </form>
+
+      {studentList.map((student) => (
+        <StudentCard
+          key={student.id}
+          name={student.name}
+          rollNumber={student.rollNumber}
+          department={student.department}
+          onMarkPresent={() => handleMarkPresent(student)}
+        />
+      ))}
+    </div>
+  );
 }
 
-export default App
+export default App;
