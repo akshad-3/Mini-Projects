@@ -57,6 +57,48 @@ function StudentExamPage({ currentUser }) {
       [questionId]: optionKey,
     }));
   }
+  function checkExamSchedule() {
+  try {
+    const raw = localStorage.getItem("edustat_exam_settings");
+    if (!raw) {
+      return {
+        isLive: false,
+        message: "Exam has not been published by the teacher yet.",
+      };
+    }
+
+    const settings = JSON.parse(raw);
+    if (!settings.isPublished) {
+      return {
+        isLive: false,
+        message: "Exam is still in draft mode and not live yet.",
+      };
+    }
+
+    if (settings.publishDate && settings.publishTime) {
+      const scheduledDateTime = new Date(
+        `${settings.publishDate}T${settings.publishTime}`
+      );
+      const now = new Date();
+      if (now < scheduledDateTime) {
+        return {
+          isLive: false,
+          message: `Test is not live yet. Scheduled for ${settings.publishDate} at ${settings.publishTime}.`,
+        };
+      }
+    }
+
+    return {
+      isLive: true,
+      message: "Test is Live",
+    };
+  } catch {
+    return {
+      isLive: false,
+      message: "Unable to verify exam schedule.",
+    };
+  }
+}
 
   async function handleSubmitExam() {
     if (!selectedStudentId) {
@@ -93,6 +135,16 @@ function StudentExamPage({ currentUser }) {
       </div>
     );
   }
+  const scheduleStatus = checkExamSchedule();
+
+    if (!scheduleStatus.isLive) {
+      return (
+        <div className="panel">
+          <h2>Exam Status</h2>
+          <p className="status-banner">{scheduleStatus.message}</p>
+        </div>
+    );
+    }
 
   return (
     <div>
@@ -151,6 +203,7 @@ function StudentExamPage({ currentUser }) {
                 ))}
               </select>
             </div>
+            
 
             {questions.map((q, index) => (
               <div key={q.id} style={{ marginBottom: "18px" }}>

@@ -460,3 +460,40 @@ button:disabled {
 .hamburger-btn:hover {
   background-color: #eef2f6;
 }
+.dropzone-box {
+  border: 2px dashed var(--border-color);
+  border-radius: 10px;
+  padding: 28px 18px;
+  text-align: center;
+  background-color: var(--bg-subtle);
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+
+.dropzone-box:hover {
+  border-color: var(--accent);
+}
+
+.image-preview-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.question-diagram-img {
+  max-width: 360px;
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  margin: 8px 0;
+}
+
+.finish-exam-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}

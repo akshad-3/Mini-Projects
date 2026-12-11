@@ -91,6 +91,7 @@ function LayoutShell({
 
             <nav className="sidebar-nav">
               <button
+                type="button"
                 className={
                   activeTab === "dashboard" ? "sidebar-btn active" : "sidebar-btn"
                 }
@@ -99,6 +100,7 @@ function LayoutShell({
                 Dashboard
               </button>
               <button
+                type="button"
                 className={
                   activeTab === "students" ? "sidebar-btn active" : "sidebar-btn"
                 }
@@ -107,6 +109,7 @@ function LayoutShell({
                 Students
               </button>
               <button
+                type="button"
                 className={
                   activeTab === "attendance" ? "sidebar-btn active" : "sidebar-btn"
                 }
@@ -115,12 +118,24 @@ function LayoutShell({
                 Attendance
               </button>
               <button
+                type="button"
                 className={
                   activeTab === "questions" ? "sidebar-btn active" : "sidebar-btn"
                 }
                 onClick={() => onSelectTab("questions")}
               >
                 Exam Bank
+              </button>
+              <button
+                type="button"
+                className={
+                  activeTab === "exam-history"
+                    ? "sidebar-btn active"
+                    : "sidebar-btn"
+                }
+                onClick={() => onSelectTab("exam-history")}
+              >
+                Exam History
               </button>
             </nav>
           </aside>
