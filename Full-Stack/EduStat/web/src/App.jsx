@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./App.css";
 import StudentCard from "./components/StudentCard";
 
 const initialStudents = [
@@ -32,6 +33,7 @@ function App() {
   const [studentList, setStudentList] = useState(initialStudents);
   const [presentCount, setPresentCount] = useState(0);
   const [lastMarkedStudent, setLastMarkedStudent] = useState("None yet");
+  const [statusMessage, setStatusMessage] = useState("");
 
   const [name, setName] = useState("");
   const [rollNumber, setRollNumber] = useState("");
@@ -40,12 +42,19 @@ function App() {
   function handleMarkPresent(student) {
     setPresentCount((prev) => prev + 1);
     setLastMarkedStudent(`${student.name} (${student.rollNumber})`);
+    setStatusMessage(`Marked ${student.name} present.`);
+  }
+
+  function handleResetAttendance() {
+    setPresentCount(0);
+    setStatusMessage("Attendance count reset to 0.");
   }
 
   function handleAddStudent(e) {
     e.preventDefault();
 
     if (!name.trim() || !rollNumber.trim()) {
+      setStatusMessage("Please enter both name and roll number.");
       return;
     }
 
@@ -57,27 +66,32 @@ function App() {
     };
 
     setStudentList((prev) => [...prev, newStudent]);
+    setStatusMessage(`Added ${newStudent.name} to EduStat.`);
     setName("");
     setRollNumber("");
     setDepartment("Computer Engineering");
   }
 
   return (
-    <div>
-      <h1>EduStat - Student Directory</h1>
+    <div className="app-container">
+      <h1 className="app-title">EduStat - Student Directory</h1>
 
-      <div>
+      {statusMessage && <p className="status-banner">{statusMessage}</p>}
+
+      <div className="panel">
         <h2>
           Today's Attendance: {presentCount} / {studentList.length}
         </h2>
         <p>Last Marked: {lastMarkedStudent}</p>
-        <button onClick={() => setPresentCount(0)}>Reset Count</button>
+        <button className="btn-secondary" onClick={handleResetAttendance}>
+          Reset Count
+        </button>
       </div>
 
-      <form onSubmit={handleAddStudent}>
+      <form className="panel" onSubmit={handleAddStudent}>
         <h2>Add New Student</h2>
-        <div>
-          <label htmlFor="student-name">Name: </label>
+        <div className="form-group">
+          <label htmlFor="student-name">Name</label>
           <input
             id="student-name"
             type="text"
@@ -87,8 +101,8 @@ function App() {
           />
         </div>
 
-        <div>
-          <label htmlFor="student-roll">Roll Number: </label>
+        <div className="form-group">
+          <label htmlFor="student-roll">Roll Number</label>
           <input
             id="student-roll"
             type="text"
@@ -98,8 +112,8 @@ function App() {
           />
         </div>
 
-        <div>
-          <label htmlFor="student-dept">Department: </label>
+        <div className="form-group">
+          <label htmlFor="student-dept">Department</label>
           <select
             id="student-dept"
             value={department}
@@ -111,18 +125,26 @@ function App() {
           </select>
         </div>
 
-        <button type="submit">Add Student</button>
+        <button className="btn-primary" type="submit">
+          Add Student
+        </button>
       </form>
 
-      {studentList.map((student) => (
-        <StudentCard
-          key={student.id}
-          name={student.name}
-          rollNumber={student.rollNumber}
-          department={student.department}
-          onMarkPresent={() => handleMarkPresent(student)}
-        />
-      ))}
+      {studentList.length === 0 ? (
+        <p>No students found in the directory.</p>
+      ) : (
+        <div className="student-grid">
+          {studentList.map((student) => (
+            <StudentCard
+              key={student.id}
+              name={student.name}
+              rollNumber={student.rollNumber}
+              department={student.department}
+              onMarkPresent={() => handleMarkPresent(student)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

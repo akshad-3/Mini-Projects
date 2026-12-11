@@ -1,6 +1,8 @@
+import "./StudentCard.css";
+
 function StudentCard({ name, rollNumber, department, onMarkPresent }) {
   return (
-    <div>
+    <div className="student-card">
       <h2>{name}</h2>
       <p>Roll Number: {rollNumber}</p>
       <p>Department: {department}</p>
