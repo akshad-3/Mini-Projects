@@ -1,0 +1,80 @@
+{
+  "model": "models/alzheimer_efficientnetb0_4class.keras",
+  "test_accuracy": 0.6016260162601627,
+  "macro_auc": 0.8524167877979327,
+  "n_test": 738,
+  "classes": [
+    "MildDemented",
+    "ModerateDemented",
+    "NonDemented",
+    "VeryMildDemented"
+  ],
+  "confusion_matrix": [
+    [
+      54,
+      0,
+      1,
+      50
+    ],
+    [
+      1,
+      9,
+      0,
+      1
+    ],
+    [
+      24,
+      0,
+      211,
+      131
+    ],
+    [
+      39,
+      0,
+      47,
+      170
+    ]
+  ],
+  "mean_confidence_correct": 0.6621255874633789,
+  "share_over_99pct_confidence": 0.0027100271002710027,
+  "red_flags": [],
+  "report": {
+    "MildDemented": {
+      "precision": 0.4576271186440678,
+      "recall": 0.5142857142857142,
+      "f1-score": 0.484304932735426,
+      "support": 105.0
+    },
+    "ModerateDemented": {
+      "precision": 1.0,
+      "recall": 0.8181818181818182,
+      "f1-score": 0.9,
+      "support": 11.0
+    },
+    "NonDemented": {
+      "precision": 0.8146718146718147,
+      "recall": 0.5765027322404371,
+      "f1-score": 0.6752,
+      "support": 366.0
+    },
+    "VeryMildDemented": {
+      "precision": 0.48295454545454547,
+      "recall": 0.6640625,
+      "f1-score": 0.5592105263157895,
+      "support": 256.0
+    },
+    "accuracy": 0.6016260162601627,
+    "macro avg": {
+      "precision": 0.688813369692607,
+      "recall": 0.6432581911769925,
+      "f1-score": 0.6546788647628039,
+      "support": 738.0
+    },
+    "weighted avg": {
+      "precision": 0.6515678797613482,
+      "recall": 0.6016260162601627,
+      "f1-score": 0.6111559792331461,
+      "support": 738.0
+    }
+  }
+}

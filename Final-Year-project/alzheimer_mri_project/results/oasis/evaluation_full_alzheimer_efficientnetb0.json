@@ -1,0 +1,34 @@
+{
+  "model": "models/alzheimer_efficientnetb0.keras",
+  "slice_accuracy": 0.7937106918238994,
+  "patient_accuracy": 0.82,
+  "auc_slice": 0.8503093947606142,
+  "auc_patient": 0.8508771929824561,
+  "n_test_slices": 1590,
+  "n_test_patients": 50,
+  "classes": [
+    "Dementia",
+    "Non Demented"
+  ],
+  "slice_confusion": [
+    [
+      288,
+      72
+    ],
+    [
+      256,
+      974
+    ]
+  ],
+  "patient_confusion": [
+    [
+      10,
+      2
+    ],
+    [
+      7,
+      31
+    ]
+  ],
+  "red_flags": []
+}

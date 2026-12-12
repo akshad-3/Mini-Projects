@@ -1,0 +1,37 @@
+{
+  "model": "models/alzheimer_oasis.keras",
+  "slice_accuracy": 0.7867924528301887,
+  "patient_accuracy": 0.8,
+  "auc_slice": 0.8259485094850948,
+  "auc_patient": 0.8421052631578947,
+  "n_test_slices": 1590,
+  "n_test_patients": 50,
+  "classes": [
+    "Dementia",
+    "Non Demented"
+  ],
+  "slice_confusion": [
+    [
+      225,
+      135
+    ],
+    [
+      204,
+      1026
+    ]
+  ],
+  "patient_confusion": [
+    [
+      9,
+      3
+    ],
+    [
+      7,
+      31
+    ]
+  ],
+  "red_flags": [
+    "Model is >95% sure about 'mid-gray' - may use non-anatomical cues.",
+    "Model is >95% sure about 'random noise' - may use non-anatomical cues."
+  ]
+}
