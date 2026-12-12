@@ -10,6 +10,10 @@
   --danger-bg: #fef2f2;
   --danger-text: #b91c1c;
   --danger-border: #fecaca;
+  --header-height: 56px;
+  --sidebar-width: 240px;
+  --sidebar-duration: 0.3s;
+  --sidebar-ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 *,
@@ -25,6 +29,7 @@ body {
   background-color: var(--bg-page);
   color: var(--text-main);
   line-height: 1.5;
+  overflow-x: hidden;
 }
 
 h1,
@@ -34,7 +39,7 @@ p {
   margin-top: 0;
 }
 
-/* Shell Layout: Header, Main Body, Footer */
+/* Shell Layout: Fixed Header, Fixed Sidebar, Scrollable Main Body */
 .app-shell {
   min-height: 100vh;
   display: flex;
@@ -42,9 +47,15 @@ p {
 }
 
 .top-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-height);
+  z-index: 40;
   background-color: var(--bg-surface);
   border-bottom: 1px solid var(--border-color);
-  padding: 14px 24px;
+  padding: 10px 24px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -74,6 +85,37 @@ p {
   font-weight: 600;
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.active-cohort-pill {
+  background-color: #eff6ff;
+  color: var(--accent);
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.hamburger-btn {
+  background-color: var(--bg-subtle);
+  color: var(--text-main);
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hamburger-btn:hover {
+  background-color: #eef2f6;
+}
+
 .top-nav {
   display: flex;
   align-items: center;
@@ -81,14 +123,152 @@ p {
   gap: 8px;
 }
 
-.main-body {
-  flex: 1;
+.workspace-body {
+  display: flex;
+  min-height: calc(100vh - var(--header-height));
+  padding-top: var(--header-height);
   width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 24px;
 }
 
+/* Fixed Sidebar with Smooth Slide Transition */
+.sidebar {
+  position: fixed;
+  top: var(--header-height);
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-width);
+  z-index: 30;
+  overflow-y: auto;
+  background-color: var(--bg-surface);
+  border-right: 1px solid var(--border-color);
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  transform: translate3d(0, 0, 0);
+  visibility: visible;
+  transition: transform var(--sidebar-duration) var(--sidebar-ease),
+    visibility 0s linear 0s;
+  will-change: transform;
+}
+
+.sidebar.collapsed {
+  transform: translate3d(-100%, 0, 0);
+  pointer-events: none;
+  /* Applied after the slide finishes, so it stays visible while animating */
+  visibility: hidden;
+  transition: transform var(--sidebar-duration) var(--sidebar-ease),
+    visibility 0s linear var(--sidebar-duration);
+}
+
+/* Department & Year Controls in Sidebar */
+.sidebar-cohort {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-field {
+  margin-bottom: 0;
+}
+
+.sidebar-cohort label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.sidebar-cohort select {
+  width: 100%;
+  padding: 9px 34px 9px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text-main);
+  background-color: var(--bg-subtle);
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234b5563' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  transition: border-color 0.15s ease, background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.sidebar-cohort select:hover {
+  background-color: var(--bg-surface);
+  border-color: #9ca3af;
+}
+
+.sidebar-cohort select:focus {
+  outline: none;
+  background-color: var(--bg-surface);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidebar-btn {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-btn:hover {
+  background-color: var(--bg-subtle);
+}
+
+.sidebar-btn.active {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+/* Main Content Area - offset by the sidebar and centered in the remaining space */
+.main-body {
+  flex: 1;
+  min-width: 0;
+  padding: 24px;
+  margin-left: 0; /* no more layout animation */
+  transform: translate3d(calc(var(--sidebar-width) / 2), 0, 0);
+  transition: transform var(--sidebar-duration) var(--sidebar-ease);
+  will-change: transform;
+}
+
+.main-body > * {
+  width: 100%;
+  /* content width stays constant, so nothing re-wraps during the slide */
+  max-width: min(1120px, calc(100% - var(--sidebar-width)));
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.sidebar.collapsed ~ .main-body {
+  margin-left: 0;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Footer follows the sidebar state (requires :has() support) */
 .app-footer {
   background-color: var(--bg-surface);
   border-top: 1px solid var(--border-color);
@@ -99,6 +279,12 @@ p {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
+  margin-left: 0;
+  transition: margin-left var(--sidebar-duration) var(--sidebar-ease);
+}
+
+.app-shell:has(.sidebar:not(.collapsed)) .app-footer {
+  margin-left: var(--sidebar-width);
 }
 
 /* Panels & Cards */
@@ -113,6 +299,18 @@ p {
 .login-card {
   max-width: 460px;
   margin: 24px auto;
+}
+
+.pill-tag {
+  display: inline-block;
+  background-color: var(--bg-subtle);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 8px;
 }
 
 /* Forms & Inputs */
@@ -195,13 +393,18 @@ button:disabled {
   font-weight: 500;
 }
 
-@media (max-width: 640px) {
-  .top-header,
-  .main-body,
-  .app-footer {
-    padding: 14px 16px;
-  }
+.success-banner {
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 0.9rem;
+  font-weight: 500;
 }
+
+/* Cohort, Dashboard & Grids */
 .cohort-bar {
   display: flex;
   justify-content: space-between;
@@ -289,6 +492,7 @@ button:disabled {
   grid-column: 1 / -1;
 }
 
+/* Tables & Badges */
 .table-wrap {
   overflow-x: auto;
 }
@@ -324,17 +528,6 @@ button:disabled {
   font-weight: 600;
 }
 
-.success-banner {
-  background: #f0fdf4;
-  color: #166534;
-  border: 1px solid #bbf7d0;
-  border-radius: 8px;
-  padding: 10px 12px;
-  margin-bottom: 14px;
-  font-size: 0.9rem;
-  font-weight: 500;
-}
-
 .creds-box {
   margin-top: 14px;
   padding: 12px 14px;
@@ -342,124 +535,8 @@ button:disabled {
   background: var(--bg-subtle);
   border: 1px solid var(--border-color);
 }
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
 
-.active-cohort-pill {
-  background-color: #eff6ff;
-  color: var(--accent);
-  border: 1px solid #bfdbfe;
-  border-radius: 999px;
-  padding: 4px 12px;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.workspace-body {
-  flex: 1;
-  display: flex;
-  min-height: 0;
-}
-
-.sidebar {
-  width: 240px;
-  flex-shrink: 0;
-  background-color: var(--bg-surface);
-  border-right: 1px solid var(--border-color);
-  padding: 18px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.sidebar-cohort {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.sidebar-field {
-  margin-bottom: 0;
-}
-
-.sidebar-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.sidebar-btn {
-  width: 100%;
-  text-align: left;
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-main);
-  font-size: 0.92rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.sidebar-btn:hover {
-  background-color: var(--bg-subtle);
-}
-
-.sidebar-btn.active {
-  background-color: var(--accent);
-  color: #ffffff;
-}
-
-.main-body {
-  flex: 1;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 24px;
-  width: 100%;
-}
-
-.pill-tag {
-  display: inline-block;
-  background-color: var(--bg-subtle);
-  color: var(--text-muted);
-  border: 1px solid var(--border-color);
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  margin-bottom: 8px;
-}
-
-@media (max-width: 768px) {
-  .workspace-body {
-    flex-direction: column;
-  }
-
-  .sidebar {
-    width: 100%;
-    border-right: none;
-    border-bottom: 1px solid var(--border-color);
-  }
-}
-.hamburger-btn {
-  background-color: var(--bg-subtle);
-  color: var(--text-main);
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 1.05rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.hamburger-btn:hover {
-  background-color: #eef2f6;
-}
+/* Exam Bank & Upload UI */
 .dropzone-box {
   border: 2px dashed var(--border-color);
   border-radius: 10px;
@@ -496,4 +573,35 @@ button:disabled {
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+/* Responsive Adjustments: sidebar overlays content on small screens */
+@media (max-width: 900px) {
+  .main-body,
+  .sidebar.collapsed ~ .main-body {
+    margin-left: 0;
+    padding: 20px 16px;
+    transform: none;
+    transition: none;
+  }
+
+  .main-body > * {
+    max-width: 1120px;
+  }
+
+  .app-shell:has(.sidebar:not(.collapsed)) .app-footer {
+    margin-left: 0;
+  }
+
+  .sidebar:not(.collapsed) {
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .main-body,
+  .app-footer {
+    transition: none;
+  }
 }

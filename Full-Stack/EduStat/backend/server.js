@@ -18,40 +18,6 @@ const authRoutes = require("./routes/auth");
 // ...
 app.use("/api/auth", authRoutes);
 
-const defaultStudents = [
-  {
-    name: "Rahul Patil",
-    rollNumber: "101",
-    department: "Computer Engineering",
-    status: "Absent",
-  },
-  {
-    name: "Priya Sharma",
-    rollNumber: "102",
-    department: "Information Technology",
-    status: "Absent",
-  },
-  {
-    name: "Amit Deshmukh",
-    rollNumber: "103",
-    department: "Computer Engineering",
-    status: "Absent",
-  },
-  {
-    name: "Sneha Kulkarni",
-    rollNumber: "104",
-    department: "Electronics Engineering",
-    status: "Absent",
-  },
-];
-
-async function seedStudentsIfEmpty() {
-  const count = await Student.countDocuments();
-  if (count === 0) {
-    await Student.insertMany(defaultStudents);
-    console.log("Seeded initial 4 EduStat students into MongoDB Atlas.");
-  }
-}
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", service: "EduStat API" });
@@ -81,7 +47,6 @@ mongoose
   .connect(MONGO_URI)
   .then(async () => {
     console.log("Connected to MongoDB Atlas for EduStat.");
-    await seedStudentsIfEmpty();
     app.listen(PORT, () => {
       console.log(`EduStat server running on http://localhost:${PORT}`);
     });

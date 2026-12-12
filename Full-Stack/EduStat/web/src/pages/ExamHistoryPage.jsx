@@ -52,6 +52,24 @@ function formatScore(record) {
   return "—";
 }
 
+function isStudentPresent(record) {
+  if (!record) return false;
+  if (
+    record.status === "Absent" ||
+    record.present === false ||
+    record.attended === false
+  ) {
+    return false;
+  }
+  return Boolean(
+    record.status === "Present" ||
+      record.present === true ||
+      record.attended === true ||
+      record.submittedAt ||
+      record.createdAt
+  );
+}
+
 function downloadCsv(filename, headers, rows) {
   const lines = [headers, ...rows];
   const csvContent = lines
@@ -86,9 +104,16 @@ function ExamHistoryPage({
     }
   });
 
-  const [examResults, setExamResults] = useState(
-    Array.isArray(propResults) ? propResults : []
-  );
+  const [examResults, setExamResults] = useState(() => {
+    if (Array.isArray(propResults) && propResults.length > 0) return propResults;
+    try {
+      const saved = localStorage.getItem("edustat_exam_results");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
   const [students, setStudents] = useState(
     Array.isArray(propStudents) ? propStudents : []
   );
@@ -113,7 +138,8 @@ function ExamHistoryPage({
           const res = await fetch(`${API_BASE}/exam-results`);
           if (res.ok) {
             const data = await res.json();
-            setExamResults(Array.isArray(data) ? data : []);
+            const list = Array.isArray(data) ? data : [];
+            setExamResults((prev) => (list.length > 0 ? list : prev));
           }
         }
         if (!Array.isArray(propStudents)) {
@@ -124,7 +150,7 @@ function ExamHistoryPage({
           }
         }
       } catch {
-        // ignore network errors if props were already supplied
+        // ignore network errors if props/localStorage already supplied data
       }
     }
     fetchFallbackData();
@@ -140,59 +166,72 @@ function ExamHistoryPage({
       const yearMatch =
         !year ||
         !s.year ||
-        String(s.year).trim().toLowerCase() === String(year).trim().toLowerCase();
+        String(s.year).trim().toLowerCase() ===
+          String(year).trim().toLowerCase();
       return deptMatch && yearMatch;
     });
   }
 
   function getRowsForExam(exam) {
-    // STRICT match only: never fall back to results from other exams
+    const targetExamId = String(exam?.id ?? exam?._id ?? "").trim();
+    const targetExamTitle = String(exam?.title ?? "").trim().toLowerCase();
+
     const matchingResults = examResults.filter((r) => {
-      if (r.examId && exam.id) {
-        return String(r.examId) === String(exam.id);
+      const resExamId = String(r?.examId ?? r?.exam_id ?? "").trim();
+      const resExamTitle = String(r?.examTitle ?? r?.title ?? "")
+        .trim()
+        .toLowerCase();
+
+      if (targetExamId && resExamId && targetExamId === resExamId) {
+        return true;
       }
-      if (r.examTitle && exam.title) {
-        return (
-          String(r.examTitle).trim().toLowerCase() ===
-          String(exam.title).trim().toLowerCase()
-        );
+      if (targetExamTitle && resExamTitle && targetExamTitle === resExamTitle) {
+        return true;
       }
       return false;
     });
 
     const scopedStudents = getScopedStudents();
 
-    const presentRows = matchingResults.map((r, idx) => ({
-      key: r._id || r.id || `present-${idx}`,
-      roll: r.rollNumber ?? r.roll ?? "—",
-      name: r.studentName || r.name || "Unknown Student",
-      status: "Present",
-      timeTaken: formatTimeTaken(r),
-      score: formatScore(r),
-    }));
+    const presentRows = matchingResults
+      .filter((r) => isStudentPresent(r))
+      .map((r, idx) => ({
+        key: r._id || r.id || `present-${idx}`,
+        roll: r.rollNumber ?? r.roll ?? r.rollNo ?? "—",
+        name: r.studentName || r.name || "Unknown Student",
+        status: "Present",
+        timeTaken: formatTimeTaken(r),
+        score: formatScore(r),
+      }));
 
     const presentRolls = new Set(
-      presentRows.map((p) => String(p.roll).trim().toLowerCase()).filter(Boolean)
+      presentRows
+        .map((p) => String(p.roll).trim().toLowerCase())
+        .filter((val) => val && val !== "—")
     );
     const presentNames = new Set(
-      presentRows.map((p) => String(p.name).trim().toLowerCase()).filter(Boolean)
+      presentRows
+        .map((p) => String(p.name).trim().toLowerCase())
+        .filter((val) => val && val !== "unknown student")
     );
 
     const absentRows = scopedStudents
       .filter((s) => {
-        const sRoll = String(s.rollNumber ?? s.roll ?? "")
+        const sRoll = String(s.rollNumber ?? s.roll ?? s.rollNo ?? "")
           .trim()
           .toLowerCase();
-        const sName = String(s.name || "").trim().toLowerCase();
-        const isPresent =
+        const sName = String(s.name || s.studentName || "")
+          .trim()
+          .toLowerCase();
+        const alreadyPresent =
           (sRoll && presentRolls.has(sRoll)) ||
           (sName && presentNames.has(sName));
-        return !isPresent;
+        return !alreadyPresent;
       })
       .map((s, idx) => ({
         key: s._id || s.id || `absent-${idx}`,
-        roll: s.rollNumber ?? s.roll ?? "—",
-        name: s.name || "Unknown Student",
+        roll: s.rollNumber ?? s.roll ?? s.rollNo ?? "—",
+        name: s.name || s.studentName || "Unknown Student",
         status: "Absent",
         timeTaken: "—",
         score: "—",
@@ -343,7 +382,13 @@ function ExamHistoryPage({
                             <tr key={row.key}>
                               <td>{row.roll}</td>
                               <td>{row.name}</td>
-                              <td>{row.status}</td>
+                              <td>
+                                {row.status === "Present" ? (
+                                  <span className="badge-present">Present</span>
+                                ) : (
+                                  <span className="badge-absent">Absent</span>
+                                )}
+                              </td>
                               <td>{row.timeTaken}</td>
                               <td>{row.score}</td>
                             </tr>

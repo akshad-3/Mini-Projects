@@ -4,7 +4,7 @@ import { API_BASE } from "../config/api";
 
 const EMPTY_OPTIONS = { A: "", B: "", C: "", D: "" };
 
-function TeacherExamPage() {
+function TeacherExamPage({ department, year, onExamPublished }) {
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -154,6 +154,7 @@ function TeacherExamPage() {
       setOptions(EMPTY_OPTIONS);
       setCorrectAnswer("A");
       setQuestionImage("");
+      setIsPublished(false);
       setStatusMsg("Question added to Question Bank.");
     } catch (err) {
       setError(err.message || "Error saving question");
@@ -307,6 +308,7 @@ function TeacherExamPage() {
       setStatusMsg(`Imported ${listToAdd.length} question(s).`);
       setImportedList([]);
       setSelectedFileName("");
+      setIsPublished(false);
     } catch (err) {
       setError(err.message || "Error importing questions");
     }
@@ -324,6 +326,7 @@ function TeacherExamPage() {
       }
 
       setQuestions((prev) => prev.filter((q) => q.id !== questionId));
+      setIsPublished(false);
     } catch (err) {
       setError(err.message || "Error deleting question");
     }
@@ -345,6 +348,7 @@ function TeacherExamPage() {
       }
 
       setQuestions([]);
+      setIsPublished(false);
     } catch (err) {
       setError(err.message || "Error clearing questions");
     }
@@ -368,7 +372,7 @@ function TeacherExamPage() {
   function handleFinishAndPublish() {
     if (isPublished) return;
     const nowIso = new Date().toISOString();
-    
+
     const publishedSettings = {
       ...examSettings,
       examTitle: examTitle.trim() || "Untitled Exam",
@@ -380,10 +384,16 @@ function TeacherExamPage() {
 
     const newHistoryEntry = {
       id: `exam-${Date.now()}`,
-      title: publishedSettings.examTitle,
+      title: publishedSettings.examTitle || "Untitled Exam",
+      department,
+      year,
       publishDate: publishedSettings.publishDate || "",
       publishTime: publishedSettings.publishTime || "",
       publishedAt: nowIso,
+      durationMinutes: Number(publishedSettings.durationMinutes || 30),
+      scorePerQuestion: Number(publishedSettings.marksPerQuestion || 1),
+      negativeMarking: Number(publishedSettings.negativeMarking || 0),
+      questions: Array.isArray(questions) ? questions : [],
     };
 
     try {
@@ -399,6 +409,10 @@ function TeacherExamPage() {
       );
     } catch {
       // ignore storage errors
+    }
+
+    if (typeof onExamPublished === "function") {
+      onExamPublished(newHistoryEntry);
     }
   }
 
@@ -629,7 +643,7 @@ function TeacherExamPage() {
         ) : (
           questions.map((q, index) => (
             <div
-              key={q.id}
+              key={q.id || q._id || index}
               style={{
                 marginBottom: "14px",
                 paddingBottom: "10px",
@@ -651,7 +665,7 @@ function TeacherExamPage() {
                 </p>
                 <button
                   className="btn-secondary"
-                  onClick={() => handleDeleteQuestion(q.id)}
+                  onClick={() => handleDeleteQuestion(q.id || q._id)}
                 >
                   Delete
                 </button>
@@ -702,12 +716,13 @@ function TeacherExamPage() {
               type="number"
               min="1"
               value={examSettings.durationMinutes}
-              onChange={(e) =>
+              onChange={(e) => {
                 setExamSettings({
                   ...examSettings,
                   durationMinutes: Number(e.target.value),
-                })
-              }
+                });
+                setIsPublished(false);
+              }}
             />
           </div>
 
@@ -719,12 +734,13 @@ function TeacherExamPage() {
               min="0.5"
               step="0.5"
               value={examSettings.marksPerQuestion}
-              onChange={(e) =>
+              onChange={(e) => {
                 setExamSettings({
                   ...examSettings,
                   marksPerQuestion: Number(e.target.value),
-                })
-              }
+                });
+                setIsPublished(false);
+              }}
             />
           </div>
 
@@ -736,12 +752,13 @@ function TeacherExamPage() {
               min="0"
               step="0.25"
               value={examSettings.negativeMarking}
-              onChange={(e) =>
+              onChange={(e) => {
                 setExamSettings({
                   ...examSettings,
                   negativeMarking: Number(e.target.value),
-                })
-              }
+                });
+                setIsPublished(false);
+              }}
             />
           </div>
 
@@ -752,12 +769,13 @@ function TeacherExamPage() {
               type="number"
               min="1"
               value={examSettings.maxAttempts}
-              onChange={(e) =>
+              onChange={(e) => {
                 setExamSettings({
                   ...examSettings,
                   maxAttempts: Number(e.target.value),
-                })
-              }
+                });
+                setIsPublished(false);
+              }}
             />
           </div>
 
@@ -767,12 +785,13 @@ function TeacherExamPage() {
               id="exam-pub-date"
               type="date"
               value={examSettings.publishDate}
-              onChange={(e) =>
+              onChange={(e) => {
                 setExamSettings({
                   ...examSettings,
                   publishDate: e.target.value,
-                })
-              }
+                });
+                setIsPublished(false);
+              }}
             />
           </div>
 
@@ -782,12 +801,13 @@ function TeacherExamPage() {
               id="exam-pub-time"
               type="time"
               value={examSettings.publishTime}
-              onChange={(e) =>
+              onChange={(e) => {
                 setExamSettings({
                   ...examSettings,
                   publishTime: e.target.value,
-                })
-              }
+                });
+                setIsPublished(false);
+              }}
             />
           </div>
         </div>
